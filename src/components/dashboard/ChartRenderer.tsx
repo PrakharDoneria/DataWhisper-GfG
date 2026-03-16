@@ -16,6 +16,9 @@ import {
   Tooltip,
   Legend,
   Cell,
+  RadialBarChart,
+  RadialBar,
+  PolarAngleAxis,
 } from "recharts"
 
 import type { ChartInfo } from "@/lib/types"
@@ -29,11 +32,12 @@ interface ChartRendererProps {
 }
 
 const renderChart = ({ chartInfo, data }: ChartRendererProps) => {
+  const yKey = chartInfo.y_axis[0];
   switch (chartInfo.chart_type) {
     case "bar":
       return (
         <BarChart data={data}>
-          <CartesianGrid vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
           <XAxis
             dataKey={chartInfo.x_axis}
             tickLine={false}
@@ -41,8 +45,8 @@ const renderChart = ({ chartInfo, data }: ChartRendererProps) => {
             axisLine={false}
             stroke="hsl(var(--muted-foreground))"
           />
-          <YAxis stroke="hsl(var(--muted-foreground))" />
-          <Tooltip cursor={{ fill: 'hsl(var(--background))' }} content={<ChartTooltipContent />} />
+          <YAxis stroke="hsl(var(--muted-foreground))" tickLine={false} axisLine={false} />
+          <Tooltip cursor={{ fill: 'hsl(var(--secondary))' }} content={<ChartTooltipContent />} />
           <Legend />
           {chartInfo.y_axis.map((key, index) => (
             <Bar
@@ -57,7 +61,7 @@ const renderChart = ({ chartInfo, data }: ChartRendererProps) => {
     case "line":
       return (
         <LineChart data={data}>
-          <CartesianGrid vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false}/>
           <XAxis
             dataKey={chartInfo.x_axis}
             tickLine={false}
@@ -65,8 +69,8 @@ const renderChart = ({ chartInfo, data }: ChartRendererProps) => {
             axisLine={false}
             stroke="hsl(var(--muted-foreground))"
           />
-          <YAxis stroke="hsl(var(--muted-foreground))" />
-          <Tooltip cursor={{ strokeDasharray: '3 3' }} content={<ChartTooltipContent />} />
+          <YAxis stroke="hsl(var(--muted-foreground))" tickLine={false} axisLine={false} />
+          <Tooltip cursor={{ strokeDasharray: '3 3', stroke: 'hsl(var(--border))' }} content={<ChartTooltipContent />} />
           <Legend />
           {chartInfo.y_axis.map((key, index) => (
             <Line
@@ -89,7 +93,7 @@ const renderChart = ({ chartInfo, data }: ChartRendererProps) => {
     case "area":
       return (
         <AreaChart data={data}>
-          <CartesianGrid vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false}/>
           <XAxis
             dataKey={chartInfo.x_axis}
             tickLine={false}
@@ -97,7 +101,7 @@ const renderChart = ({ chartInfo, data }: ChartRendererProps) => {
             axisLine={false}
             stroke="hsl(var(--muted-foreground))"
           />
-          <YAxis stroke="hsl(var(--muted-foreground))" />
+          <YAxis stroke="hsl(var(--muted-foreground))" tickLine={false} axisLine={false} />
           <Tooltip cursor={false} content={<ChartTooltipContent />} />
           <Legend />
           {chartInfo.y_axis.map((key, index) => (
@@ -131,9 +135,10 @@ const renderChart = ({ chartInfo, data }: ChartRendererProps) => {
             nameKey={chartInfo.x_axis}
             cx="50%"
             cy="50%"
-            outerRadius={120}
-            innerRadius={60}
+            outerRadius={'80%'}
+            innerRadius={'60%'}
             paddingAngle={2}
+            stroke="hsl(var(--border))"
           >
             {data.map((entry, index) => (
               <Cell key={`cell-${index}`} fill={chartInfo.color_palette[index % chartInfo.color_palette.length]} />
@@ -141,6 +146,41 @@ const renderChart = ({ chartInfo, data }: ChartRendererProps) => {
           </Pie>
         </PieChart>
       )
+    case "gauge":
+        const gaugeData = data.length > 0 ? data[0][yKey] : 0
+        const formattedData = [{ name: 'score', value: gaugeData, fill: 'hsl(var(--primary))' }]
+        return (
+            <RadialBarChart 
+                cx="50%" 
+                cy="50%" 
+                innerRadius="60%" 
+                outerRadius="90%" 
+                barSize={20} 
+                data={formattedData}
+                startAngle={180}
+                endAngle={0}
+            >
+                <PolarAngleAxis
+                    type="number"
+                    domain={[0, 100]}
+                    angleAxisId={0}
+                    tick={false}
+                />
+                <RadialBar
+                    background={{ fill: 'hsl(var(--muted))' }}
+                    dataKey="value"
+                    cornerRadius={10}
+                    angleAxisId={0}
+                />
+                <Tooltip content={<ChartTooltipContent hideLabel />} />
+                <text x="50%" y="55%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground text-5xl font-bold">
+                    {gaugeData}
+                </text>
+                <text x="50%" y="65%" textAnchor="middle" dominantBaseline="middle" className="fill-muted-foreground text-sm">
+                    Total
+                </text>
+            </RadialBarChart>
+        )
     default:
       return (
         <div className="flex h-full items-center justify-center text-muted-foreground">
@@ -152,10 +192,10 @@ const renderChart = ({ chartInfo, data }: ChartRendererProps) => {
 
 export default function ChartRenderer({ chartInfo, data }: ChartRendererProps) {
   return (
-    <Card className="h-full flex flex-col">
+    <Card className="h-full flex flex-col bg-card/80 border-white/10 backdrop-blur-sm shadow-2xl shadow-black/20">
       <CardHeader>
-        <CardTitle>{chartInfo.title}</CardTitle>
-        <CardDescription>{chartInfo.description}</CardDescription>
+        <CardTitle className="text-white">{chartInfo.title}</CardTitle>
+        <CardDescription className="text-white/60">{chartInfo.description}</CardDescription>
       </CardHeader>
       <CardContent className="flex-grow">
         <ResponsiveContainer width="100%" height="100%">

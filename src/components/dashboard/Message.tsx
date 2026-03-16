@@ -14,8 +14,8 @@ export function MessageItem({ message }: { message: Message }) {
   if (message.isLoading) {
     return (
       <div className="flex items-start gap-4 animate-fade-in">
-        <Avatar className="h-8 w-8 border">
-          <AvatarFallback><Bot className="h-5 w-5" /></AvatarFallback>
+        <Avatar className="h-8 w-8 border border-white/10 bg-secondary">
+          <AvatarFallback><Bot className="h-5 w-5 text-primary" /></AvatarFallback>
         </Avatar>
         <div className="flex-1 space-y-2 pt-1">
           <Skeleton className="h-6 w-1/2 rounded-md" />
@@ -38,14 +38,14 @@ export function MessageItem({ message }: { message: Message }) {
   return (
     <div className={messageContainerClasses}>
       {!isUser && (
-        <Avatar className="h-8 w-8 border">
-            <AvatarFallback><Bot className="h-5 w-5" /></AvatarFallback>
+        <Avatar className="h-8 w-8 border border-white/10 bg-secondary">
+            <AvatarFallback><Bot className="h-5 w-5 text-primary" /></AvatarFallback>
         </Avatar>
       )}
       
       <div className={contentContainerClasses}>
         {isUser && message.content ? (
-          <div className="rounded-lg bg-primary px-4 py-2.5 text-primary-foreground shadow-md">
+          <div className="rounded-lg bg-primary px-4 py-2.5 text-primary-foreground shadow-lg shadow-black/20">
             <p>{message.content}</p>
           </div>
         ) : null}
@@ -53,41 +53,41 @@ export function MessageItem({ message }: { message: Message }) {
         {!isUser && (
             <div className="w-full space-y-4">
                 {message.content && (
-                    <div className="rounded-lg bg-card px-4 py-2.5 shadow-sm border">
+                    <div className="rounded-lg bg-card/80 px-4 py-2.5 shadow-md border border-white/10 backdrop-blur-sm">
                         <p dangerouslySetInnerHTML={{ __html: message.content.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-primary">$1</strong>') }} />
                     </div>
                 )}
                 {message.queryResponse && (
                     <>
-                        <div className="h-[300px] min-h-[250px] w-full">
+                        <div className="h-[350px] min-h-[300px] w-full">
                             <ChartRenderer chartInfo={message.queryResponse.chart_info} data={message.queryResponse.data} />
                         </div>
                         <div className="grid gap-4 md:grid-cols-2">
-                            <Card>
+                            <Card className="bg-card/80 border-white/10 backdrop-blur-sm">
                                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                                     <CardTitle className="text-sm font-medium">Insight</CardTitle>
-                                    <BrainCircuit className="h-4 w-4 text-muted-foreground" />
+                                    <BrainCircuit className="h-4 w-4 text-white/50" />
                                 </CardHeader>
                                 <CardContent>
-                                    <p className="text-sm text-foreground/80">{message.queryResponse.insight}</p>
+                                    <p className="text-sm text-white/80">{message.queryResponse.insight}</p>
                                 </CardContent>
                             </Card>
-                            <Card>
+                            <Card className="bg-card/80 border-white/10 backdrop-blur-sm">
                                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                                     <CardTitle className="text-sm font-medium">Summary</CardTitle>
-                                    <FileText className="h-4 w-4 text-muted-foreground" />
+                                    <FileText className="h-4 w-4 text-white/50" />
                                 </CardHeader>
-                                <CardContent className="text-sm text-foreground/80">
-                                    <p>Rows: {message.queryResponse.summary.row_count}</p>
-                                    <p>Columns: {message.queryResponse.summary.column_count}</p>
-                                    <p className="truncate">({message.queryResponse.summary.columns.join(", ")})</p>
+                                <CardContent className="text-sm text-white/80">
+                                    <p>Rows: <span className="font-semibold text-white">{message.queryResponse.summary.row_count}</span></p>
+                                    <p>Columns: <span className="font-semibold text-white">{message.queryResponse.summary.column_count}</span></p>
+                                    <p className="truncate text-white/60">({message.queryResponse.summary.columns.join(", ")})</p>
                                 </CardContent>
                             </Card>
                         </div>
                     </>
                 )}
                 {message.error && (
-                    <Card className="bg-destructive/10 border-destructive">
+                    <Card className="bg-destructive/10 border-destructive/50">
                          <CardHeader className="flex flex-row items-center gap-2 space-y-0 pb-2">
                             <AlertCircle className="h-5 w-5 text-destructive"/>
                             <CardTitle className="text-destructive text-base">Query Error</CardTitle>
@@ -97,7 +97,7 @@ export function MessageItem({ message }: { message: Message }) {
                             {message.queryErrorData?.generated_sql && (
                                 <div className="mt-4">
                                     <p className="text-xs font-semibold text-destructive/70 flex items-center gap-1.5"><Terminal className="h-3 w-3" /> Generated SQL:</p>
-                                    <pre className="mt-1 p-2 bg-black/20 rounded-md text-xs font-mono text-destructive/80 overflow-x-auto">
+                                    <pre className="mt-1 p-2 bg-black/50 rounded-md text-xs font-mono text-destructive/80 overflow-x-auto">
                                         <code>{message.queryErrorData.generated_sql}</code>
                                     </pre>
                                 </div>
@@ -110,8 +110,8 @@ export function MessageItem({ message }: { message: Message }) {
       </div>
 
       {isUser && (
-        <Avatar className="h-8 w-8 border">
-          <AvatarFallback><User className="h-5 w-5" /></AvatarFallback>
+        <Avatar className="h-8 w-8 border border-white/10 bg-secondary">
+          <AvatarFallback><User className="h-5 w-5 text-white" /></AvatarFallback>
         </Avatar>
       )}
     </div>
