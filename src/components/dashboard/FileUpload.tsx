@@ -1,12 +1,13 @@
 "use client"
 
 import { useState, useRef, type ChangeEvent, type FormEvent } from "react"
-import { Upload, File, X, Loader2 } from "lucide-react"
+import { Upload, File, X, Loader2, CheckCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
 import { uploadData } from "@/app/services/api"
 import type { UploadSuccessData } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 interface FileUploadProps {
   onUploadSuccess: (data: UploadSuccessData) => void
@@ -16,6 +17,8 @@ interface FileUploadProps {
 export function FileUpload({ onUploadSuccess, disabled }: FileUploadProps) {
   const [file, setFile] = useState<File | null>(null)
   const [isUploading, setIsUploading] = useState(false)
+  const [isSuccess, setIsSuccess] = useState(false)
+  const [dragOver, setDragOver] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { toast } = useToast()
 
@@ -31,6 +34,7 @@ export function FileUpload({ onUploadSuccess, disabled }: FileUploadProps) {
         return
       }
       setFile(files[0])
+      setIsSuccess(false)
     }
   }
 
@@ -53,16 +57,19 @@ export function FileUpload({ onUploadSuccess, disabled }: FileUploadProps) {
     }
 
     setIsUploading(true)
+    setIsSuccess(false)
     const response = await uploadData(file)
     setIsUploading(false)
 
     if (response.success && response.data) {
       toast({
         title: "Upload Successful",
-        description: response.data.message,
+        description: `${response.data.rows_loaded} rows loaded.`,
       })
       onUploadSuccess(response.data)
-      setFile(null); // Clear the file after successful upload
+      setFile(null)
+      setIsSuccess(true)
+      setTimeout(() => setIsSuccess(false), 2000)
     } else {
       toast({
         variant: "destructive",
@@ -72,22 +79,29 @@ export function FileUpload({ onUploadSuccess, disabled }: FileUploadProps) {
     }
   }
   
-  const triggerFileSelect = () => fileInputRef.current?.click();
+  const triggerFileSelect = () => !isUploading && !disabled && fileInputRef.current?.click();
 
   return (
     <Card className="w-full">
       <CardContent className="p-4">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div
-            className="flex justify-center w-full rounded-md border-2 border-dashed border-border px-6 py-10 cursor-pointer hover:border-primary transition-colors"
+            className={cn(
+              "flex justify-center w-full rounded-lg border-2 border-dashed px-6 py-10 transition-colors",
+              (isUploading || disabled) ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+              dragOver ? "border-primary bg-primary/5" : "hover:border-primary/70 hover:bg-primary/5",
+              isSuccess && !file && "border-accent"
+            )}
             onClick={triggerFileSelect}
             onDrop={(e) => {
               e.preventDefault();
+              setDragOver(false);
               if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-                setFile(e.dataTransfer.files[0]);
+                handleFileChange({ target: { files: e.dataTransfer.files } } as any);
               }
             }}
-            onDragOver={(e) => e.preventDefault()}
+            onDragOver={(e) => {e.preventDefault(); setDragOver(true);}}
+            onDragLeave={(e) => {e.preventDefault(); setDragOver(false);}}
           >
             <div className="text-center">
               <Upload className="mx-auto h-12 w-12 text-muted-foreground" />
@@ -109,20 +123,22 @@ export function FileUpload({ onUploadSuccess, disabled }: FileUploadProps) {
           </div>
           
           {file && (
-            <div className="flex items-center justify-between rounded-md border bg-secondary/50 p-2 text-sm">
+            <div className="flex items-center justify-between rounded-md border bg-secondary/50 p-2 text-sm animate-fade-in">
                 <div className="flex items-center gap-2 truncate">
                     <File className="h-4 w-4 flex-shrink-0"/>
                     <span className="truncate">{file.name}</span>
                 </div>
-                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleRemoveFile}>
+                <Button variant="ghost" size="icon" type="button" className="h-6 w-6" onClick={handleRemoveFile}>
                     <X className="h-4 w-4"/>
                 </Button>
             </div>
           )}
 
-          <Button type="submit" className="w-full" disabled={!file || isUploading || disabled}>
+          <Button type="submit" className="w-full transition-transform active:scale-[0.98]" disabled={!file || isUploading || disabled}>
             {isUploading ? (
               <Loader2 className="animate-spin" />
+            ) : isSuccess ? (
+              <span className="flex items-center gap-2"><CheckCircle /> Success!</span>
             ) : (
               "Upload & Analyze"
             )}
