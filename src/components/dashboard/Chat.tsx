@@ -72,11 +72,11 @@ export default function Chat() {
   if (!uploadedData) {
     return (
         <div className="text-center h-[70vh] flex flex-col items-center justify-center animate-fade-in">
-            <Sparkles className="w-16 h-16 text-primary/50 mb-4"/>
-            <h2 className="text-2xl font-bold text-white mb-2">Welcome to DataWhisper</h2>
-            <p className="text-white/60 mb-6">Please upload a CSV file to start building your dashboard.</p>
+            <Sparkles className="w-16 h-16 text-primary mb-6 animate-pulse"/>
+            <h2 className="text-3xl font-bold text-white mb-3">Welcome to DataWhisper</h2>
+            <p className="text-lg text-white/60 mb-8 max-w-md">To get started, please upload a CSV file. Your personal BI assistant is ready to help you uncover insights.</p>
             <Link href="/upload">
-                <Button>
+                <Button size="lg">
                     Upload Data
                 </Button>
             </Link>
@@ -86,13 +86,13 @@ export default function Chat() {
 
   return (
     <div className="flex flex-col h-full gap-8">
-        <div className="bg-card/50 border border-white/10 rounded-lg p-4 sticky top-4 z-30 backdrop-blur-sm shadow-xl shadow-black/20">
+        <div className="bg-black/20 backdrop-blur-lg border border-white/5 rounded-xl shadow-2xl shadow-black/25 p-4 sticky top-4 z-30">
             <form onSubmit={handleSubmit} className="flex items-center gap-4">
                 <Input
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Ask a question to build your dashboard..."
-                    className="flex-1 bg-secondary/50 text-base py-3 h-auto"
+                    className="flex-1 bg-black/30 border-white/10 text-base py-3 h-auto focus:ring-primary/50"
                     disabled={isLoading}
                 />
                 <Button type="submit" size="lg" disabled={isLoading || !input.trim()}>
@@ -107,7 +107,7 @@ export default function Chat() {
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 pb-8">
             {widgets.map((widget) => (
-                <div key={widget.id} className="animate-fade-in-scale">
+                <div key={widget.id} className="animate-slide-up-fade-in">
                     {widget.type === 'chart' ? (
                         <ChartWidget widgetData={widget.data} />
                     ) : (

@@ -26,9 +26,9 @@ export default function RootLayout({
       <body className="h-full font-body antialiased bg-background text-foreground">
         <AppProvider>
           <div className="relative isolate min-h-screen">
-            <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-black/5 via-primary/5 to-accent/5 pointer-events-none -z-10"></div>
-            <div className="absolute top-0 left-0 w-1/2 h-1/2 bg-radial-gradient from-primary/10 to-transparent blur-3xl pointer-events-none -translate-x-1/2 -translate-y-1/2 -z-10"></div>
-            <div className="absolute bottom-0 right-0 w-1/2 h-1/2 bg-radial-gradient from-accent/10 to-transparent blur-3xl pointer-events-none translate-x-1/2 translate-y-1/2 -z-10"></div>
+            <div className="absolute inset-0 bg-gradient-to-br from-background via-black to-background opacity-50 -z-10" />
+            <div className="absolute top-0 left-0 w-2/3 h-2/3 bg-radial-gradient from-primary/15 to-transparent blur-3xl pointer-events-none -translate-x-1/2 -translate-y-1/2 -z-10"></div>
+            <div className="absolute bottom-0 right-0 w-2/3 h-2/3 bg-radial-gradient from-accent/15 to-transparent blur-3xl pointer-events-none translate-x-1/2 translate-y-1/2 -z-10"></div>
             
             <Sidebar />
             <MobileNav />
