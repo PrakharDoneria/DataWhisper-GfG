@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, type FormEvent } from "react"
 import { Send, Sparkles } from "lucide-react"
-import type { Message, UploadSuccessData } from "@/lib/types"
+import type { Message, QueryErrorData, QuerySuccessData, UploadSuccessData } from "@/lib/types"
 import { postQuery } from "@/app/services/api"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -45,17 +45,27 @@ export default function Chat() {
     const previous_query = lastAiResponse?.queryResponse?.user_query
     const previous_sql = lastAiResponse?.queryResponse?.generated_sql
     
-    const response = await postQuery(input, previous_query, previous_sql)
+    const response = await postQuery(input, previous_query, previous_sql);
 
-    const aiMessage: Message = {
-      id: `ai-${Date.now()}`,
-      type: "ai",
-      queryResponse: response.success ? response.data : undefined,
-      error: !response.success ? response.error : undefined,
+    let aiMessage: Message;
+    if (response.success) {
+        aiMessage = {
+            id: `ai-${Date.now()}`,
+            type: 'ai',
+            queryResponse: response.data as QuerySuccessData,
+        };
+    } else {
+        aiMessage = {
+            id: `ai-${Date.now()}`,
+            type: 'ai',
+            error: response.error,
+            // The data payload on error can be QueryErrorData or null.
+            queryErrorData: response.data ? (response.data as QueryErrorData) : undefined
+        };
     }
     
-    setMessages(prev => prev.filter(m => !m.isLoading).concat(aiMessage))
-    setIsLoading(false)
+    setMessages(prev => prev.filter(m => !m.isLoading).concat(aiMessage));
+    setIsLoading(false);
   }
   
   const handleUploadSuccess = (data: UploadSuccessData) => {

@@ -46,8 +46,9 @@ export interface QueryErrorData {
 export type Message = {
     id: string;
     type: 'user' | 'ai';
-    content?: string; // for user message
+    content?: string; // for user message or simple AI response
     queryResponse?: QuerySuccessData;
+    queryErrorData?: QueryErrorData;
     error?: string;
     isLoading?: boolean;
 }

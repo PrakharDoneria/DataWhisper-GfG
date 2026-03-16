@@ -2,7 +2,7 @@
 
 import type { Message } from "@/lib/types"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Bot, User, BrainCircuit, FileText, AlertCircle } from "lucide-react"
+import { Bot, User, BrainCircuit, FileText, AlertCircle, Terminal } from "lucide-react"
 import ChartRenderer from "./ChartRenderer"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -88,12 +88,20 @@ export function MessageItem({ message }: { message: Message }) {
                 )}
                 {message.error && (
                     <Card className="bg-destructive/10 border-destructive">
-                         <CardHeader className="flex flex-row items-center gap-2 space-y-0">
+                         <CardHeader className="flex flex-row items-center gap-2 space-y-0 pb-2">
                             <AlertCircle className="h-5 w-5 text-destructive"/>
-                            <CardTitle className="text-destructive">Query Error</CardTitle>
+                            <CardTitle className="text-destructive text-base">Query Error</CardTitle>
                          </CardHeader>
                          <CardContent>
                             <p className="text-sm text-destructive/90">{message.error}</p>
+                            {message.queryErrorData?.generated_sql && (
+                                <div className="mt-4">
+                                    <p className="text-xs font-semibold text-destructive/70 flex items-center gap-1.5"><Terminal className="h-3 w-3" /> Generated SQL:</p>
+                                    <pre className="mt-1 p-2 bg-black/20 rounded-md text-xs font-mono text-destructive/80 overflow-x-auto">
+                                        <code>{message.queryErrorData.generated_sql}</code>
+                                    </pre>
+                                </div>
+                            )}
                          </CardContent>
                     </Card>
                 )}

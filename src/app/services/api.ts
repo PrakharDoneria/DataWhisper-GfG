@@ -1,4 +1,4 @@
-import type { ApiResponse, UploadSuccessData, QuerySuccessData, QueryErrorData } from "@/lib/types";
+import type { ApiResponse, UploadSuccessData, QuerySuccessData } from "@/lib/types";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://gfg-hackathon-5ya3.onrender.com/api";
 
@@ -8,18 +8,10 @@ async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise
       ...options,
     });
     
-    if (!response.ok) {
-        // Try to parse the error response body
-        try {
-            const errorBody: ApiResponse<any> = await response.json();
-            throw new Error(errorBody.error || `HTTP error! status: ${response.status}`);
-        } catch (e) {
-            // If parsing fails, throw a generic error
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-    }
-    
-    return await response.json() as ApiResponse<T>;
+    // The API should always respond with JSON, even on error.
+    const body = await response.json();
+    return body;
+
   } catch (error) {
     if (error instanceof Error) {
         return {
@@ -31,7 +23,7 @@ async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise
     return {
         success: false,
         data: null,
-        error: 'An unknown error occurred.',
+        error: 'An unknown network error occurred.',
     };
   }
 }
@@ -41,7 +33,6 @@ export async function uploadData(file: File): Promise<ApiResponse<UploadSuccessD
     const formData = new FormData();
     formData.append('file', file);
     
-    // The fetchApi wrapper is not used here because multipart/form-data requires special handling of headers
     try {
         const response = await fetch(`${BASE_URL}/upload`, {
             method: 'POST',
@@ -49,11 +40,6 @@ export async function uploadData(file: File): Promise<ApiResponse<UploadSuccessD
         });
 
         const result = await response.json();
-        
-        if (!response.ok) {
-            throw new Error(result.error || `HTTP error! status: ${response.status}`);
-        }
-        
         return result;
     } catch (error) {
         if (error instanceof Error) {
@@ -77,6 +63,7 @@ export async function postQuery(
   previous_query?: string, 
   previous_sql?: string
 ): Promise<ApiResponse<QuerySuccessData>> {
+  // `fetchApi` will return the raw ApiResponse. The caller needs to inspect it.
   return fetchApi<QuerySuccessData>('/query', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
