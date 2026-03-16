@@ -35,8 +35,8 @@ export default function RootLayout({
 
             <div className="lg:pl-64 flex flex-col flex-1">
               <Header />
-              <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8">
-                <div className="mx-auto max-w-7xl animate-fade-in-up">
+              <main className="flex-1 py-6 px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto w-full">
                   {children}
                 </div>
               </main>
