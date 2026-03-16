@@ -8,7 +8,7 @@ export default function Welcome() {
           Unlock Your Data's Potential
         </h1>
         <p className="text-white/60 mt-4 max-w-lg mx-auto text-lg">
-          Start by uploading a CSV file. Then, ask questions in natural language to instantly generate insights and visualizations.
+          I'm ready to analyze your data. What would you like to know?
         </p>
       </div>
     </div>

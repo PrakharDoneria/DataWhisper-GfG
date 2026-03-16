@@ -1,9 +1,5 @@
-import Dashboard from "@/components/dashboard/Dashboard";
+import Chat from "@/components/dashboard/Chat";
 
 export default function Home() {
-  return (
-    <main>
-      <Dashboard />
-    </main>
-  );
+  return <Chat />;
 }
